@@ -14,7 +14,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Evita el modo inmersivo y permite que la ventana se reduzca al abrir el teclado.
+        // Mantiene visibles las barras del sistema y permite que el WebView se reduzca al abrir el teclado.
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         // Pide al abrir la app: micrófono y notificaciones
