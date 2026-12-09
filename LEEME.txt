@@ -1,0 +1,7 @@
+ChatMati APK - proyecto Capacitor (el HTML esta sin modificar en www/index.html)
+
+1) Crea un repositorio nuevo en github.com y sube TODO el contenido de esta carpeta (incluida la carpeta oculta .github).
+2) Entra a la pestaña "Actions" > "Construir APK" > espera ~5 minutos.
+3) Abajo, en "Artifacts", descarga "ChatMati-apk" (zip) y dentro esta app-debug.apk.
+4) Pasalo al celular, abrilo y permiti "instalar apps desconocidas".
+5) Al abrir la app te pide permiso de microfono y notificaciones.

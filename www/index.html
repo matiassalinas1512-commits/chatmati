@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ChatMati</title><style>
+:root{--bg:#eef0ff;--panel:#ffffff;--txt:#17172e;--sub:#74758f;--green:#6557e8;--out:#e7e3ff;--in:#ffffff;--wall:#f1f0fb;--line:#e5e4f2;--accent:#8b5cf6;--shadow:0 12px 35px #34307818;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.hide{display:none!important}
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:var(--panel);border-radius:16px;padding:28px;width:100%;max-width:380px;box-shadow:0 4px 24px #0002}
+h1{color:var(--green);margin:0 0 4px}p.s{color:var(--sub);margin:0 0 16px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:9px;border:1px solid var(--line);background:none;color:var(--txt);border-radius:8px;cursor:pointer}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+input{width:100%;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);font-size:15px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;background:var(--green);color:#fff;font-size:16px;cursor:pointer}
+#msg{color:#d33;font-size:13px;min-height:18px;margin-top:8px}
+#app{height:100%;display:flex}
+#side{width:340px;max-width:100%;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.top{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.grow{flex:1;min-width:0}.nm{font-weight:600}.sm{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list{overflow-y:auto;flex:1}.ct{display:flex;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--line)}.ct:hover,.ct.on{background:var(--bg)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--wall)}
+#main .top{background:var(--panel)}#back{display:none;background:none;border:0;color:var(--txt);font-size:22px;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:14px 8%;display:flex;flex-direction:column;gap:4px}
+.b{max-width:75%;padding:7px 10px;border-radius:10px;background:var(--in);word-wrap:break-word;white-space:pre-wrap;box-shadow:0 1px 1px #0002}
+.b.me{align-self:flex-end;background:var(--out)}.b small{display:block;text-align:right;font-size:11px;color:var(--sub)}
+#bar{display:flex;gap:8px;padding:10px;background:var(--panel)}#bar input{margin:0;flex:1;border-radius:22px}
+#bar button{width:46px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:18px;cursor:pointer}
+.empty{margin:auto;color:var(--sub);text-align:center}
+@media(max-width:700px){#side{width:100%}#main{display:none}#app.open #side{display:none}#app.open #main{display:flex}#back{display:block}#msgs{padding:10px}}
+
+#login{min-height:100dvh;height:auto}#app{height:100dvh}.card{max-width:420px}.hint{font-size:12px;color:var(--sub);margin:5px 0 12px}.secondary{background:transparent;color:var(--green);border:1px solid var(--green);margin-top:8px}.actions{display:flex;gap:8px;align-items:center}.iconbtn{border:0;background:transparent;color:var(--txt);font-size:20px;cursor:pointer;padding:8px}#bar{position:relative}#emojiPanel{position:absolute;bottom:68px;left:8px;right:8px;max-height:185px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;box-shadow:0 4px 20px #0003}#emojiPanel button{width:auto;background:none;color:var(--txt);font-size:23px;border:0;border-radius:5px;padding:5px;cursor:pointer}#bar .iconbtn{width:38px;border-radius:10px;background:transparent;color:var(--txt)}#send{width:45px!important;flex:none}#txt{min-width:0}#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%;text-align:center}.top .sm{max-width:230px}#list .empty{padding:30px 16px}.b small{margin-top:4px}#authStatus{margin:0 0 10px;color:var(--sub);font-size:13px}#authMsg{color:#d33;font-size:13px;min-height:20px;margin-top:8px}#nameField.hide{display:none!important}#none{padding:24px}#msgs{min-height:0}#logout{font-size:13px;color:var(--sub)}
+
+#recordAudio{width:44px;flex:none;border:0;border-radius:50%;background:#e8f5f1;color:#087f68;font-size:19px;cursor:pointer}
+#recordAudio.recording{background:#dc3545;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.audio-message{display:flex;align-items:center;gap:8px;min-width:min(230px,65vw)}
+.audio-message audio{width:100%;height:38px}
+.audio-caption{font-size:11px;color:var(--sub);margin-top:3px;text-align:right}
+#recordHint{font-size:11px;color:#d33;padding:0 4px;align-self:center;white-space:nowrap}
+
+/* ChatMati · acabado moderno */
+body{background:linear-gradient(135deg,#eef0ff 0%,#f8f5ff 55%,#edf6ff 100%)}
+.card{border:1px solid #ffffffb8;border-radius:25px;box-shadow:0 22px 65px #39318a20;background:rgba(255,255,255,.96)}
+h1{background:linear-gradient(100deg,#5145cd,#9b55dc);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:30px;letter-spacing:-1px}
+.tabs button{border-radius:12px;font-weight:650;transition:.2s}.tabs button.on,.btn{background:linear-gradient(110deg,#5145d8,#9360ed);border:0;box-shadow:0 7px 18px #6557e83b}
+input{border-radius:13px;background:#f7f7ff;border-color:#e4e2f6;outline:none}input:focus{border-color:#8174ed;box-shadow:0 0 0 3px #8174ed20}
+#side{background:rgba(255,255,255,.96);border-right:1px solid #e6e4f5;box-shadow:8px 0 30px #3530780b}
+.top{background:linear-gradient(110deg,#fff,#f8f7ff);border-bottom:1px solid #e9e7f6;padding:13px 15px}
+.av{background:linear-gradient(140deg,#5145d8,#b45de5);box-shadow:0 5px 14px #6557e833}
+.ct{border-bottom:1px solid #f0eff8;padding:12px 15px;transition:background .18s}.ct:hover,.ct.on{background:#f1efff}
+#main{background:radial-gradient(ellipse at top right,#e9e3ff 0%,transparent 42%),linear-gradient(135deg,#f4f2ff,#eef4ff)}
+#main .top{background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+.b{border-radius:16px 16px 16px 5px;padding:10px 13px;box-shadow:0 3px 12px #25205b0d;border:1px solid #ffffffa8}.b.me{background:linear-gradient(135deg,#e8e4ff,#f0e8ff);border-radius:16px 16px 5px 16px}
+#bar{background:rgba(255,255,255,.96);border-top:1px solid #e8e6f5;padding:12px}#bar input{background:#f5f4fc;border:1px solid #e9e6f7}
+#bar button#send{background:linear-gradient(135deg,#5145d8,#9a5ce8);box-shadow:0 5px 14px #6557e844}#recordAudio{background:#eeeaff;color:#6557d8}#recordAudio.recording{background:#dc3545;color:#fff}
+.iconbtn{border-radius:12px}.chat-menu-btn{border:1px solid #e7e4f6;background:#f4f1ff;color:#6557d8;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}.chat-menu-btn:active{transform:scale(.97)}
+#toast{background:#252044;border:1px solid #ffffff20;box-shadow:0 8px 28px #17132d35}
+@media(max-width:700px){#side{border-right:0}#msgs{padding:12px 5%}.chat-menu-btn{font-size:12px;padding:8px}}
+</style></head><body>
+<div id="login"><div class="card"><h1>💬 ChatMati</h1><p class="s">Mensajes privados en tiempo real</p><p id="authStatus">Conectando con Firebase…</p><div id="authForm" class="hide"><div class="tabs"><button id="tabLogin" class="on" type="button">Ingresar</button><button id="tabRegister" type="button">Crear cuenta</button></div><div id="nameField" class="hide"><input id="name" placeholder="Tu nombre" maxlength="30" autocomplete="nickname"></div><input id="email" type="email" placeholder="Correo electrónico" autocomplete="email"><input id="password" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password"><button class="btn" id="authSubmit" type="button">Ingresar</button><div id="authMsg" role="alert"></div></div></div></div>
+<div id="app" class="hide"><div id="side"><div class="top"><div class="av" id="meav"></div><div class="grow"><div class="nm" id="mename"></div><div class="sm" id="mecon"></div></div><button class="iconbtn" id="logout" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</button></div><div style="padding:8px 12px"><input id="q" placeholder="Buscar personas por nombre o correo" style="margin:0"></div><div id="list"></div></div><div id="main"><div class="empty" id="none">Elegí un contacto para empezar a chatear 💬</div><div id="chat" class="hide" style="display:none;flex-direction:column;flex:1;min-height:0"><div class="top"><button id="back">←</button><div class="av" id="cav"></div><div class="grow"><div class="nm" id="cname"></div><div class="sm" id="ccon"></div></div><button id="clearChat" class="chat-menu-btn" type="button" title="Vaciar esta conversación">⋮ Vaciar</button></div><div id="msgs"></div><div id="bar"><div id="emojiPanel" class="hide"></div><button class="iconbtn" id="emoji" title="Emojis" aria-label="Emojis">☺</button><button id="recordAudio" title="Grabar audio" aria-label="Grabar audio">🎙</button><input id="txt" maxlength="2000" placeholder="Escribí un mensaje" autocomplete="off"><button id="send" title="Enviar" aria-label="Enviar">➤</button></div></div></div></div><div id="toast" class="hide" role="alert"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,setDoc,getDoc,collection,query,where,orderBy,limit,onSnapshot,addDoc,serverTimestamp,getDocs,writeBatch} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getStorage,ref as storageRef,uploadBytes,getDownloadURL} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
+const firebaseConfig={apiKey:'AIzaSyBhv_nahQEu8LsgR7o0l4My6ibeeVwpsHM',authDomain:'chatmati-c8508.firebaseapp.com',projectId:'chatmati-c8508',storageBucket:'chatmati-c8508.firebasestorage.app',messagingSenderId:'488918902435',appId:'1:488918902435:web:3de1ec66575b07e7488116',measurementId:'G-6ZN9HP1759'};
+const $=id=>document.getElementById(id);const el=(tag,cls,content)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e};const ini=s=>(s||'?').trim().slice(0,1).toUpperCase();const cid=(a,b)=>[a,b].sort().join('_');
+let auth,db,storage,me=null,users={},cur=null,unsubUsers=null,unsubMsgs=null,unsubChats=null,chatData={},mode='login',busy=false;
+let mediaRecorder=null,recordedChunks=[],recordingStream=null,recordStartedAt=0,recordTimer=null;
+function notify(message){$('toast').textContent=message;$('toast').classList.remove('hide');setTimeout(()=>$('toast').classList.add('hide'),4200)}
+function errorText(e){let c=e?.code||'';if(c.includes('email-already-in-use'))return 'Ese correo ya está registrado.';if(c.includes('invalid-email'))return 'Ingresá un correo válido.';if(c.includes('weak-password'))return 'La contraseña debe tener al menos 6 caracteres.';if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return 'Correo o contraseña incorrectos.';if(c.includes('permission-denied'))return 'Firebase rechazó el acceso. Revisá las reglas de Firestore.';if(c.includes('unauthorized-domain'))return 'Agregá el dominio de tu web en Authentication → Configuración → Dominios autorizados.';if(c.includes('network-request-failed'))return 'No se pudo conectar. Revisá tu conexión.';return 'Error: '+(e?.message||String(e))}
+function setMode(m){mode=m;$('tabLogin').classList.toggle('on',m==='login');$('tabRegister').classList.toggle('on',m==='register');$('nameField').classList.toggle('hide',m==='login');$('authSubmit').textContent=m==='login'?'Ingresar':'Crear mi cuenta';$('password').autocomplete=m==='login'?'current-password':'new-password';$('authMsg').textContent=''}
+$('tabLogin').onclick=()=>setMode('login');$('tabRegister').onclick=()=>setMode('register');
+$('authSubmit').onclick=async()=>{if(busy)return;let email=$('email').value.trim(),pass=$('password').value,name=$('name').value.trim();if(mode==='register'&&name.length<2){$('authMsg').textContent='Escribí un nombre de al menos 2 caracteres.';return}if(pass.length<6){$('authMsg').textContent='La contraseña necesita al menos 6 caracteres.';return}busy=true;$('authSubmit').disabled=true;$('authMsg').textContent='';try{if(mode==='register'){const result=await createUserWithEmailAndPassword(auth,email,pass);await updateProfile(result.user,{displayName:name});await setDoc(doc(db,'users',result.user.uid),{name,email:email.toLowerCase(),createdAt:serverTimestamp()});}else await signInWithEmailAndPassword(auth,email,pass)}catch(e){$('authMsg').textContent=errorText(e)}finally{busy=false;$('authSubmit').disabled=false}};
+function cleanup(){unsubUsers?.();unsubMsgs?.();unsubChats?.();unsubUsers=unsubMsgs=unsubChats=null;users={};chatData={};cur=null;$('app').classList.remove('open')}
+async function enter(user){me=user;try{let mine=await getDoc(doc(db,'users',user.uid));if(!mine.exists()){let name=user.displayName||user.email?.split('@')[0]||'Usuario';await setDoc(doc(db,'users',user.uid),{name,email:(user.email||'').toLowerCase(),createdAt:serverTimestamp()})}}catch(e){notify(errorText(e))} $('login').classList.add('hide');$('app').classList.remove('hide');$('mename').textContent=user.displayName||user.email?.split('@')[0]||'Usuario';$('mecon').textContent=user.email||'';$('meav').textContent=ini(user.displayName||user.email);unsubUsers=onSnapshot(collection(db,'users'),snap=>{users={};snap.forEach(d=>users[d.id]=d.data());const mine=users[me.uid];if(mine){$('mename').textContent=mine.name;$('meav').textContent=ini(mine.name)}render()},e=>notify(errorText(e)));unsubChats=onSnapshot(query(collection(db,'chats'),where('participants','array-contains',user.uid)),snap=>{chatData={};snap.forEach(d=>chatData[d.id]=d.data());render()},e=>notify(errorText(e)))}
+function render(){if(!me)return;const q=$('q').value.toLowerCase().trim(),list=$('list');list.textContent='';let ids=Object.keys(users).filter(id=>id!==me.uid&&((users[id].name||'')+' '+(users[id].email||'')).toLowerCase().includes(q));ids.sort((a,b)=>{let aa=chatData[cid(me.uid,a)]?.updatedAt?.toMillis?.()||0,bb=chatData[cid(me.uid,b)]?.updatedAt?.toMillis?.()||0;return bb-aa});if(!ids.length)list.appendChild(el('div','empty','No hay otros usuarios todavía. Compartí el enlace para que se registren.'));ids.forEach(id=>{let u=users[id],r=el('div','ct'+(id===cur?' on':''));r.appendChild(el('div','av',ini(u.name)));let g=el('div','grow');g.appendChild(el('div','nm',u.name||'Usuario'));g.appendChild(el('div','sm',chatData[cid(me.uid,id)]?.lastText||u.email||''));r.appendChild(g);r.onclick=()=>openChat(id);list.appendChild(r)});let u=users[cur];$('none').style.display=u?'none':'';$('chat').classList.toggle('hide',!u);$('chat').style.display=u?'flex':'none';if(u){$('cav').textContent=ini(u.name);$('cname').textContent=u.name||'Usuario';$('ccon').textContent=u.email||''}}
+async function openChat(id){if(!me||!users[id])return;unsubMsgs?.();unsubMsgs=null;cur=id;$('app').classList.add('open');$('msgs').textContent='';$('msgs').dataset.loaded='';render();let chatId=cid(me.uid,id);try{await setDoc(doc(db,'chats',chatId),{participants:[me.uid,id].sort(),updatedAt:serverTimestamp()},{merge:true})}catch(e){notify(errorText(e));return}if(cur!==id)return;unsubMsgs=onSnapshot(query(collection(db,'chats',chatId,'messages'),orderBy('createdAt','asc'),limit(300)),snap=>{let box=$('msgs'),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<120;box.textContent='';if(snap.empty)box.appendChild(el('div','empty','Todavía no hay mensajes. ¡Saludá! 👋'));snap.forEach(d=>{let m=d.data(),bubble=el('div','b'+(m.from===me.uid?' me':''));let stamp=m.createdAt?.toDate?.();if(m.type==='audio'&&m.audioUrl){let wrap=el('div','audio-message');let player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=m.audioUrl;wrap.appendChild(player);bubble.appendChild(wrap);bubble.appendChild(el('div','audio-caption','🎙 Mensaje de voz · '+(m.duration||0)+' s'))}else{bubble.appendChild(el('div','',m.text||''))}bubble.appendChild(el('small','',stamp?stamp.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'Enviando…'));box.appendChild(bubble)});if(atBottom||!box.dataset.loaded){box.scrollTop=box.scrollHeight}box.dataset.loaded='1'},e=>notify(errorText(e)))}
+
+function stopRecorderTracks(){
+  if(recordingStream){recordingStream.getTracks().forEach(t=>t.stop());recordingStream=null}
+}
+function resetRecorderButton(){
+  $('recordAudio').classList.remove('recording');
+  $('recordAudio').textContent='🎙';
+  $('recordAudio').title='Grabar audio';
+  $('recordAudio').disabled=false;
+  if(recordTimer){clearInterval(recordTimer);recordTimer=null}
+  stopRecorderTracks();
+}
+async function toggleAudioRecording(){
+  if(!cur||!me){notify('Primero elegí un contacto.');return}
+  if(mediaRecorder&&mediaRecorder.state==='recording'){
+    mediaRecorder.stop();
+    return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+    notify('Este creador de APK no habilitó la grabación de audio. Revisá el permiso de micrófono.');
+    return;
+  }
+  try{
+    recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    let options={};
+    const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+    for(const type of candidates){
+      if(MediaRecorder.isTypeSupported?.(type)){options.mimeType=type;break}
+    }
+    recordedChunks=[];
+    mediaRecorder=new MediaRecorder(recordingStream,options);
+    recordStartedAt=Date.now();
+    $('recordAudio').classList.add('recording');
+    $('recordAudio').textContent='■';
+    $('recordAudio').title='Detener y enviar audio';
+    notify('Grabando… Tocá ■ para detener y enviar.');
+    mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
+    mediaRecorder.onerror=e=>{
+      notify('Error al grabar el audio.');
+      resetRecorderButton();
+    };
+    mediaRecorder.onstop=async()=>{
+      const duration=Math.max(1,Math.round((Date.now()-recordStartedAt)/1000));
+      const mime=mediaRecorder.mimeType||recordedChunks[0]?.type||'audio/webm';
+      const blob=new Blob(recordedChunks,{type:mime});
+      resetRecorderButton();
+      if(!blob.size){notify('No se grabó ningún audio.');return}
+      if(blob.size>12*1024*1024){notify('El audio supera 12 MB. Grabá un mensaje más corto.');return}
+      await uploadAndSendAudio(blob,duration,mime);
+    };
+    mediaRecorder.start();
+  }catch(e){
+    resetRecorderButton();
+    notify(e.name==='NotAllowedError'?'Tenés que permitir el acceso al micrófono.':'No se pudo iniciar la grabación: '+(e.message||e));
+  }
+}
+async function uploadAndSendAudio(blob,duration,mime){
+  const recipient=cur;
+  if(!recipient||!me)return;
+  $('recordAudio').disabled=true;
+  notify('Enviando audio…');
+  try{
+    const chatId=cid(me.uid,recipient);
+    const ext=mime.includes('mp4')?'m4a':'webm';
+    const filePath=`chat-audios/${chatId}/${me.uid}_${Date.now()}.${ext}`;
+    const fileRef=storageRef(storage,filePath);
+    await uploadBytes(fileRef,blob,{contentType:mime});
+    const audioUrl=await getDownloadURL(fileRef);
+    await setDoc(doc(db,'chats',chatId),{
+      participants:[me.uid,recipient].sort(),
+      updatedAt:serverTimestamp(),
+      lastText:'🎙 Mensaje de voz'
+    },{merge:true});
+    await addDoc(collection(db,'chats',chatId,'messages'),{
+      from:me.uid,to:recipient,type:'audio',audioUrl,storagePath:filePath,
+      duration,contentType:mime,createdAt:serverTimestamp()
+    });
+    notify('Audio enviado. 🎙');
+  }catch(e){
+    notify('No se pudo enviar el audio: '+(e.message||e));
+  }finally{
+    $('recordAudio').disabled=false;
+  }
+}
+$('recordAudio').addEventListener('click',toggleAudioRecording);
+
+async function clearCurrentChat(){
+  if(!me||!cur)return;
+  const recipient=cur;
+  const chatId=cid(me.uid,recipient);
+  const ok=window.confirm('¿Vaciar este chat? Se eliminarán TODOS los mensajes de esta conversación para vos y para la otra persona. Esta acción no se puede deshacer.');
+  if(!ok)return;
+  const button=$('clearChat');button.disabled=true;button.textContent='Vaciando…';
+  try{
+    // Leer y borrar todos los mensajes en lotes para respetar el límite de Firestore.
+    const messagesRef=collection(db,'chats',chatId,'messages');
+    const snapshot=await getDocs(messagesRef);
+    const docs=snapshot.docs;
+    for(let i=0;i<docs.length;i+=450){
+      const batch=writeBatch(db);
+      docs.slice(i,i+450).forEach(item=>batch.delete(item.ref));
+      await batch.commit();
+    }
+    await setDoc(doc(db,'chats',chatId),{participants:[me.uid,recipient].sort(),updatedAt:serverTimestamp(),lastText:''},{merge:true});
+    $('msgs').textContent='';$('msgs').appendChild(el('div','empty','Chat vaciado para ambos. Podés empezar una nueva conversación.'));
+    notify('Chat vaciado para ambos.');
+  }catch(e){notify('No se pudo vaciar el chat: '+errorText(e));}
+  finally{button.disabled=false;button.textContent='⋮ Vaciar';}
+}
+$('clearChat').addEventListener('click',clearCurrentChat);
+
+async function send(){let text=$('txt').value.trim();if(!text||!cur||!me)return;let recipient=cur,chatId=cid(me.uid,recipient);$('txt').value='';$('emojiPanel').classList.add('hide');try{let ref=doc(db,'chats',chatId);await setDoc(ref,{participants:[me.uid,recipient].sort(),updatedAt:serverTimestamp(),lastText:text.slice(0,90)},{merge:true});await addDoc(collection(db,'chats',chatId,'messages'),{from:me.uid,to:recipient,text:text.slice(0,2000),createdAt:serverTimestamp()});if(cur===recipient&&!unsubMsgs)openChat(recipient)}catch(e){$('txt').value=text;notify(errorText(e))}}
+$('send').onclick=send;$('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};$('q').oninput=render;$('back').onclick=()=>{$('app').classList.remove('open');unsubMsgs?.();unsubMsgs=null;cur=null;$('msgs').dataset.loaded='';render()};$('logout').onclick=()=>signOut(auth);
+const emojis='😀 😃 😄 😁 😆 😅 😂 🤣 😊 😍 🥰 😘 😎 😢 😭 😡 😱 🥺 🤗 🤔 🙏 👍 👎 👏 🙌 👋 💪 ❤️ 💚 💙 💕 💖 💯 🎉 🎂 🌹 🔥 ✨ 😇 🤝 🫶'.split(' ');for(let emoji of emojis){let b=el('button','',emoji);b.type='button';b.onclick=()=>{$('txt').value+=emoji;$('txt').focus()};$('emojiPanel').appendChild(b)}$('emoji').onclick=()=>$('emojiPanel').classList.toggle('hide');
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app);$('authStatus').textContent='Ingresá o creá tu cuenta';$('authForm').classList.remove('hide');onAuthStateChanged(auth,async user=>{cleanup();if(user)await enter(user);else{me=null;$('login').classList.remove('hide');$('app').classList.add('hide')}},e=>{$('authStatus').textContent=errorText(e)})}catch(e){$('authStatus').textContent=errorText(e)}
+</script></body></html>
